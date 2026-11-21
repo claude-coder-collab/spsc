@@ -1,0 +1,157 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 28,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja Multi-Config",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_CONFIGURATION_TYPES": "Debug;Release;RelWithDebInfo",
+                "FETCHCONTENT_BASE_DIR": "${sourceDir}/build/_deps"
+            }
+        },
+        {
+            "name": "dev",
+            "displayName": "Development",
+            "inherits": "base"
+        },
+        {
+            "name": "asan",
+            "displayName": "AddressSanitizer + UndefinedBehaviorSanitizer",
+            "inherits": "base",
+            "cacheVariables": {
+                "SPSC_SANITIZE": "address,undefined"
+            }
+        },
+        {
+            "name": "rtsan",
+            "displayName": "RealtimeSanitizer (needs Clang 20+, e.g. Homebrew LLVM, first on PATH)",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++",
+                "SPSC_SANITIZE": "realtime",
+                "SPSC_WARNINGS_AS_ERRORS": "ON"
+            }
+        },
+        {
+            "name": "tsan",
+            "displayName": "ThreadSanitizer",
+            "inherits": "base",
+            "cacheVariables": {
+                "SPSC_SANITIZE": "thread"
+            }
+        },
+        {
+            "name": "tidy",
+            "displayName": "clang-tidy",
+            "inherits": "base",
+            "cacheVariables": {
+                "SPSC_CLANG_TIDY": "ON",
+                "SPSC_WARNINGS_AS_ERRORS": "ON"
+            }
+        },
+        {
+            "name": "ci",
+            "displayName": "CI (warnings as errors)",
+            "inherits": "base",
+            "cacheVariables": {
+                "SPSC_WARNINGS_AS_ERRORS": "ON"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "dev",
+            "configurePreset": "dev",
+            "configuration": "Debug"
+        },
+        {
+            "name": "dev-release",
+            "configurePreset": "dev",
+            "configuration": "Release"
+        },
+        {
+            "name": "asan",
+            "configurePreset": "asan",
+            "configuration": "Debug"
+        },
+        {
+            "name": "rtsan",
+            "configurePreset": "rtsan",
+            "configuration": "Debug"
+        },
+        {
+            "name": "tsan",
+            "configurePreset": "tsan",
+            "configuration": "Debug"
+        },
+        {
+            "name": "tidy",
+            "configurePreset": "tidy",
+            "configuration": "Debug"
+        },
+        {
+            "name": "ci",
+            "configurePreset": "ci",
+            "configuration": "Debug"
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "dev",
+            "configurePreset": "dev",
+            "configuration": "Debug",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "asan",
+            "configurePreset": "asan",
+            "configuration": "Debug",
+            "output": {
+                "outputOnFailure": true
+            },
+            "environment": {
+                "ASAN_OPTIONS": "detect_container_overflow=0:detect_leaks=0",
+                "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1"
+            }
+        },
+        {
+            "name": "tsan",
+            "configurePreset": "tsan",
+            "configuration": "Debug",
+            "output": {
+                "outputOnFailure": true
+            },
+            "environment": {
+                "TSAN_OPTIONS": "halt_on_error=1"
+            }
+        },
+        {
+            "name": "rtsan",
+            "configurePreset": "rtsan",
+            "configuration": "Debug",
+            "output": {
+                "outputOnFailure": true
+            },
+            "environment": {
+                "RTSAN_OPTIONS": "halt_on_error=true"
+            }
+        },
+        {
+            "name": "ci",
+            "configurePreset": "ci",
+            "configuration": "Debug",
+            "output": {
+                "outputOnFailure": true
+            }
+        }
+    ]
+}
